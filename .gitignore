@@ -1,0 +1,33 @@
+# Local vendor payloads, downloads, and old all-in-one bundles
+us2000-files/
+us3000_tb_ota
+*.img
+*.bin
+*.upk
+*.squashfs
+*.tar
+*.tar.*
+*.tgz
+*.zip
+*.xz
+
+# NUT secrets, host configuration and local measurements
+nut-config/
+upsd.users
+upsmon.conf
+nut.conf
+ups.conf
+upsd.conf
+*.bak
+*.log
+*.csv
+.env
+.env.*
+*.key
+*.pem
+
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.DS_Store

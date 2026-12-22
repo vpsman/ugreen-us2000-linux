@@ -1,0 +1,18 @@
+[Unit]
+StartLimitIntervalSec=120
+StartLimitBurst=10
+Description=Network UPS Tools - device driver for NUT device '%i'
+After=local-fs.target systemd-udev-settle.service
+Wants=systemd-udev-settle.service
+Before=nut-server.service
+
+[Service]
+EnvironmentFile=-/etc/nut/nut.conf
+SyslogIdentifier=%N
+ExecStart=/usr/local/ups/bin/usbhid-ups -a %i -F
+Restart=always
+RestartSec=5
+Type=simple
+
+[Install]
+WantedBy=nut-driver.target

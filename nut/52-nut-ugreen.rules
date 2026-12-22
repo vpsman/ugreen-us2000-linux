@@ -1,0 +1,2 @@
+SUBSYSTEM=="usb", ATTR{idVendor}=="2b89", ATTR{idProduct}=="ffff", MODE="0660", GROUP="nut"
+KERNEL=="hidraw*", ATTRS{idVendor}=="2b89", ATTRS{idProduct}=="ffff", MODE="0660", GROUP="nut"

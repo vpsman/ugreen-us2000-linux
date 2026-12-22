@@ -1,0 +1,5 @@
+[Unit]
+Description=Network UPS Tools - target for hooking all NUT units together
+
+[Install]
+WantedBy=multi-user.target

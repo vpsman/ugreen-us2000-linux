@@ -1,0 +1,13 @@
+maxretry = 3
+
+[ugreen-ups]
+driver = usbhid-ups
+port = auto
+vendorid = 2b89
+productid = ffff
+subdriver = Arduino
+desc = "UGREEN US2000 UPS"
+pollinterval = 2
+ignorelb
+override.battery.charge.low = 20
+sdcommands = shutdown.return

@@ -1,0 +1,42 @@
+#!/bin/sh
+# Late power-off hook for a local primary NUT monitor on a single-UPS host.
+# Only "check" is intended for interactive use.
+set -eu
+export NUT_CONFPATH=/etc/nut
+mon=/usr/local/ups/sbin/upsmon
+ctl=/usr/local/ups/sbin/upsdrvctl
+flag=/run/nut-ugreen-powerdown
+
+case "${1-}" in
+    check)
+        for file in "$mon" "$ctl" /usr/local/ups/bin/usbhid-ups; do
+            [ -x "$file" ] || { echo "Missing executable: $file" >&2; exit 1; }
+        done
+        awk -v flag="$flag" '
+          toupper($1) == "POWERDOWNFLAG" { n++; if ($2 == flag) ok++ }
+          toupper($1) == "MONITOR" && $2 ~ /^ugreen-ups(@localhost(:3493)?)?$/ &&
+              $3 > 0 && tolower($6) ~ /^(primary|master)$/ { primary++ }
+          END { exit !(n == 1 && ok == 1 && primary == 1) }
+        ' "$NUT_CONFPATH/upsmon.conf" || {
+            echo "Check POWERDOWNFLAG and the local ugreen-ups primary MONITOR entry." >&2
+            exit 1
+        }
+        awk '
+          /^[[:space:]]*\[/ { selected = ($1 == "[ugreen-ups]") }
+          selected { sub(/#.*/, ""); gsub(/[[:space:]]/, "") }
+          selected && /^sdcommands=/ { n++; if ($0 == "sdcommands=shutdown.return") ok++ }
+          END { exit !(n == 1 && ok == 1) }
+        ' "$NUT_CONFPATH/ups.conf" || {
+            echo "Expected sdcommands = shutdown.return under [ugreen-ups]." >&2
+            exit 1
+        }
+        [ ! -e "$flag" ] || { echo 'Power-down flag already present. Investigate before installing.' >&2; exit 1; }
+        exec "$ctl" -t -DD shutdown ugreen-ups
+        ;;
+    poweroff)
+        [ -f "$flag" ] || exit 0
+        "$mon" -K >/dev/null 2>&1 || exit 0
+        exec "$ctl" shutdown ugreen-ups
+        ;;
+    *) exit 0 ;;
+esac

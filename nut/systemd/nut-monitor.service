@@ -1,0 +1,19 @@
+[Unit]
+StartLimitIntervalSec=120
+StartLimitBurst=10
+Description=Network UPS Tools - power device monitor and shutdown controller
+After=nut-server.service
+Requires=nut-server.service
+PartOf=nut.target
+
+[Service]
+EnvironmentFile=-/etc/nut/nut.conf
+SyslogIdentifier=%N
+ExecStart=/usr/local/ups/sbin/upsmon -F
+Restart=always
+RestartSec=5
+Type=simple
+
+[Install]
+WantedBy=nut.target
+Alias=upsmon.service

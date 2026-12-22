@@ -1,0 +1,15 @@
+name: Offline tests
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: sh -n nut/nut-ugreen
+      - run: python3 -B -m unittest -v

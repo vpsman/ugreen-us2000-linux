@@ -1,0 +1,22 @@
+[Unit]
+StartLimitIntervalSec=120
+StartLimitBurst=10
+Description=Network UPS Tools - power devices information server
+After=local-fs.target network.target nut-driver@ugreen-ups.service
+Requires=nut-driver@ugreen-ups.service
+Before=nut-monitor.service
+PartOf=nut.target
+
+[Service]
+EnvironmentFile=-/etc/nut/nut.conf
+SyslogIdentifier=%N
+ExecStartPre=-/bin/mkdir -p /var/state/ups
+ExecStartPre=-/bin/chown nut:nut /var/state/ups
+ExecStart=/usr/local/ups/sbin/upsd -F
+Restart=always
+RestartSec=5
+Type=simple
+
+[Install]
+WantedBy=nut.target
+Alias=upsd.service
