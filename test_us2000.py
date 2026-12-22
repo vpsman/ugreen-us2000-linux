@@ -4,6 +4,7 @@ import hashlib
 import io
 import json
 import lzma
+import os
 from types import SimpleNamespace
 import zipfile
 import tempfile
@@ -108,8 +109,15 @@ class Tests(unittest.TestCase):
                 u.identify()
 
     def test_busy(self):
-        with tempfile.NamedTemporaryFile() as opened:
-            with self.assertRaisesRegex(RuntimeError, 'in use'):
+        # Search /proc for real, but keep only this process. CI may deny access to others.
+        pid, glob = os.getpid(), Path.glob
+
+        def own(path, pattern):
+            return [fd for fd in glob(path, pattern) if fd.parts[2] == str(pid)]
+
+        with tempfile.NamedTemporaryFile() as opened, patch.object(Path, 'glob', own):
+            u.unused(Path(opened.name + '.other'))
+            with self.assertRaisesRegex(RuntimeError, f'in use by PID {pid}'):
                 u.unused(Path(opened.name))
 
 
